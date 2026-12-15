@@ -186,6 +186,21 @@ Some text
 """
         )
 
+    def test_item_followed_by_empty_table_row(self):
+        # A line holding only a table separator after a list item is parsed as a table
+        # without any cell. It must not fail the conversion of the list.
+        result = convert(
+            """
+* Lorem ipsum
+|
+* Dolor sit amet
+||
+""",
+        )
+        assert "- Lorem ipsum" in result
+        assert "- Dolor sit amet" in result
+        assert "---" not in result
+
 
 class TestOrderedList:
     def test_bullets(self):
