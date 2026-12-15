@@ -187,19 +187,24 @@ Some text
         )
 
     def test_item_followed_by_empty_table_row(self):
-        # A line holding only a table separator after a list item is parsed as a table
-        # without any cell. It must not fail the conversion of the list.
-        result = convert(
-            """
+        # A line holding only table separators after a list item is not a table:
+        # Jira displays it as plain text, as part of the item
+        assert (
+            convert(
+                """
 * Lorem ipsum
 |
 * Dolor sit amet
 ||
 """,
+            )
+            == """
+- Lorem ipsum
+  |
+- Dolor sit amet
+  ||
+"""
         )
-        assert "- Lorem ipsum" in result
-        assert "- Dolor sit amet" in result
-        assert "---" not in result
 
 
 class TestOrderedList:

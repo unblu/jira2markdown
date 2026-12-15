@@ -142,19 +142,22 @@ text after table
         assert convert("  \n text \n|header") == "  \n text \n\n|header|\n|---|\n"
 
     def test_only_empty_rows(self):
-        # A table whose rows are all empty has no header row to build the table from.
-        # It must not fail the conversion, and the text around it must be kept.
-        assert convert("|").strip() == ""
-        assert convert("|\n||\n").strip() == ""
-
-        result = convert(
-            """
+        # Rows made only of separators are not a table: Jira displays them as plain text
+        assert convert("|") == "|"
+        assert convert("|\n||\n") == "|\n||\n"
+        assert (
+            convert(
+                """
 Lorem ipsum dolor sit amet.
 |
 ||
 Consectetur adipiscing elit.
 """,
+            )
+            == """
+Lorem ipsum dolor sit amet.
+|
+||
+Consectetur adipiscing elit.
+"""
         )
-        assert "Lorem ipsum dolor sit amet." in result
-        assert "Consectetur adipiscing elit." in result
-        assert "---" not in result

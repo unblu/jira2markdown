@@ -7,6 +7,7 @@ from pyparsing import (
     Literal,
     OneOrMore,
     Optional,
+    ParseException,
     ParserElement,
     ParseResults,
     Regex,
@@ -27,8 +28,9 @@ class Table(AbstractMarkup):
     def action(self, tokens: ParseResults) -> str:
         lines = [line for line in tokens if len(line) > 0]
         if not lines:
-            # Empty rows are dropped, so a table made only of empty rows has nothing left to convert
-            return ""
+            # Rows made only of separators, like a line holding a single "|", are not a table:
+            # Jira displays them as plain text, so they are left as they are
+            raise ParseException("", msg="table without any cell")
 
         max_columns_count = max(len(row) for row in tokens)
 
